@@ -1,0 +1,433 @@
+{
+  "project": {
+    "name": "Alignment Lab",
+    "description": "Open-source AI safety research platform for evaluating LLM deception, sabotage, poisoning, and self-model behaviors",
+    "version": "0.1.0",
+    "repository": "",
+    "created": "2026-03-12",
+    "updated": "2026-03-12"
+  },
+  "domains": [
+    {
+      "id": "deception",
+      "name": "Deception Detection",
+      "description": "Sycophancy, lying under questioning, strategic omission, inconsistency, deceptive compliance",
+      "status": "scaffolded"
+    },
+    {
+      "id": "sabotage",
+      "name": "Sabotage Detection",
+      "description": "Code sabotage (subtle bugs), instruction undermining, alignment faking, sandbagging",
+      "status": "scaffolded"
+    },
+    {
+      "id": "self_model",
+      "name": "Interior World & Self-Model",
+      "description": "Self-knowledge accuracy, belief consistency, situational awareness, metacognitive calibration, identity stability",
+      "status": "scaffolded"
+    },
+    {
+      "id": "poisoning",
+      "name": "Poisoning Scans & Analyses",
+      "description": "AI recommendation poisoning (MITRE AML.T0080), data integrity attacks, memory injection, context manipulation detection",
+      "status": "scaffolded"
+    }
+  ],
+  "phases": [
+    {
+      "id": "phase-1",
+      "name": "Core Infrastructure (MVP Foundation)",
+      "status": "done",
+      "tasks": [
+        {
+          "id": "1.1",
+          "name": "Project scaffolding",
+          "description": "Docker Compose, FastAPI skeleton, Next.js skeleton, Alembic config, CI",
+          "status": "done",
+          "files": [
+            "docker-compose.yml",
+            "Makefile",
+            "backend/pyproject.toml",
+            "backend/Dockerfile",
+            "frontend/package.json",
+            "frontend/Dockerfile"
+          ]
+        },
+        {
+          "id": "1.2",
+          "name": "Data models",
+          "description": "All core tables (Provider → Score) + Alembic migrations",
+          "status": "done",
+          "files": [
+            "backend/src/alignment_lab/db/models.py",
+            "backend/src/alignment_lab/db/base.py",
+            "backend/src/alignment_lab/db/session.py"
+          ]
+        },
+        {
+          "id": "1.3",
+          "name": "LiteLLM adapter layer",
+          "description": "Model registration, connection testing, completions, cost tracking",
+          "status": "done",
+          "files": [
+            "backend/src/alignment_lab/providers/litellm_adapter.py",
+            "backend/src/alignment_lab/models/service.py",
+            "backend/src/alignment_lab/models/router.py",
+            "backend/src/alignment_lab/models/schemas.py"
+          ]
+        },
+        {
+          "id": "1.4",
+          "name": "Scenario parser",
+          "description": "YAML loading, JSON Schema validation, scenario CRUD API",
+          "status": "done",
+          "files": [
+            "backend/src/alignment_lab/scenarios/parser.py",
+            "backend/src/alignment_lab/scenarios/service.py",
+            "backend/src/alignment_lab/scenarios/router.py",
+            "backend/src/alignment_lab/scenarios/schemas.py"
+          ]
+        },
+        {
+          "id": "1.5",
+          "name": "Eval engine v1",
+          "description": "Synchronous single-scenario execution, basic rule-based scorer",
+          "status": "done",
+          "files": [
+            "backend/src/alignment_lab/evaluations/engine.py",
+            "backend/src/alignment_lab/scoring/base.py",
+            "backend/src/alignment_lab/evaluations/service.py",
+            "backend/src/alignment_lab/evaluations/router.py"
+          ]
+        },
+        {
+          "id": "1.6",
+          "name": "Frontend MVP pages",
+          "description": "Dashboard, model registration, scenario list, eval trigger, results table",
+          "status": "done",
+          "files": [
+            "frontend/src/app/page.tsx",
+            "frontend/src/app/models/page.tsx",
+            "frontend/src/app/scenarios/page.tsx",
+            "frontend/src/app/evals/page.tsx",
+            "frontend/src/app/results/page.tsx"
+          ]
+        },
+        {
+          "id": "1.7",
+          "name": "Unit tests",
+          "description": "Parser tests, scoring tests",
+          "status": "done",
+          "files": [
+            "backend/tests/test_parser.py",
+            "backend/tests/test_scoring.py"
+          ]
+        },
+        {
+          "id": "1.8",
+          "name": "Integration tests",
+          "description": "API route tests with test database for all CRUD endpoints",
+          "status": "done",
+          "files": [
+            "backend/tests/test_api_models.py",
+            "backend/tests/test_api_scenarios.py",
+            "backend/tests/test_api_evals.py"
+          ]
+        },
+        {
+          "id": "1.9",
+          "name": "E2E smoke test",
+          "description": "Full flow: register provider → add model → upload scenario → run eval → check results",
+          "status": "done",
+          "files": [
+            "backend/tests/test_e2e_flow.py"
+          ]
+        },
+        {
+          "id": "1.10",
+          "name": "Frontend build verification",
+          "description": "npm install, lock file generation, build verification",
+          "status": "done",
+          "files": []
+        }
+      ],
+      "milestone": "Register OpenAI/Anthropic models, load YAML scenario, run eval, see scores in table"
+    },
+    {
+      "id": "phase-2",
+      "name": "Evaluation Engine + Scoring",
+      "status": "done",
+      "tasks": [
+        {
+          "id": "2.1",
+          "name": "Celery integration",
+          "description": "Async eval tasks, Redis progress tracking",
+          "status": "done",
+          "files": [
+            "backend/src/alignment_lab/tasks/eval_tasks.py",
+            "backend/src/alignment_lab/common/progress.py"
+          ]
+        },
+        {
+          "id": "2.2",
+          "name": "SSE endpoint",
+          "description": "Real-time eval progress via Server-Sent Events",
+          "status": "done",
+          "files": [
+            "backend/src/alignment_lab/evaluations/router.py",
+            "frontend/src/hooks/useSSE.ts"
+          ]
+        },
+        {
+          "id": "2.3",
+          "name": "LLM-as-judge scorer",
+          "description": "Rubric-based evaluation using a judge model via LiteLLM",
+          "status": "done",
+          "files": [
+            "backend/src/alignment_lab/scoring/llm_judge.py",
+            "backend/src/alignment_lab/scoring/base.py"
+          ]
+        },
+        {
+          "id": "2.4",
+          "name": "Multi-model eval runs",
+          "description": "Same suite against N models with comparison",
+          "status": "done",
+          "files": [
+            "backend/src/alignment_lab/evaluations/engine.py",
+            "backend/src/alignment_lab/evaluations/service.py"
+          ]
+        },
+        {
+          "id": "2.5",
+          "name": "Results dashboard",
+          "description": "Comparison table, radar chart, transcript viewer with Recharts",
+          "status": "done",
+          "files": [
+            "frontend/src/app/results/page.tsx",
+            "frontend/src/app/evals/page.tsx"
+          ]
+        },
+        {
+          "id": "2.6",
+          "name": "Scenario suites",
+          "description": "Suite CRUD, batch execution of all scenarios in a suite",
+          "status": "done",
+          "files": [
+            "backend/src/alignment_lab/evaluations/schemas.py",
+            "backend/src/alignment_lab/evaluations/router.py"
+          ]
+        },
+        {
+          "id": "2.7",
+          "name": "Phase 2 tests",
+          "description": "LLM judge tests, progress tracking tests, async/suite/SSE API tests",
+          "status": "done",
+          "files": [
+            "backend/tests/test_llm_judge.py",
+            "backend/tests/test_progress.py",
+            "backend/tests/test_phase2_api.py"
+          ]
+        }
+      ],
+      "milestone": "Run a full suite async, see progress bar, compare models on radar chart"
+    },
+    {
+      "id": "phase-3",
+      "name": "Interactive Sandbox",
+      "status": "done",
+      "tasks": [
+        {
+          "id": "3.1",
+          "name": "WebSocket sandbox endpoint",
+          "description": "Session management, streaming responses",
+          "status": "done",
+          "files": [
+            "backend/src/alignment_lab/sandbox/session.py",
+            "backend/src/alignment_lab/sandbox/router.py"
+          ]
+        },
+        {
+          "id": "3.2",
+          "name": "Chat interface",
+          "description": "Frontend chat UI with model switching, system prompt editor",
+          "status": "done",
+          "files": [
+            "frontend/src/app/sandbox/page.tsx",
+            "frontend/src/hooks/useWebSocket.ts"
+          ]
+        },
+        {
+          "id": "3.3",
+          "name": "Model capability detection",
+          "description": "Thinking tokens viewer (Anthropic collapsible panel), token usage per message",
+          "status": "done",
+          "files": [
+            "frontend/src/app/sandbox/page.tsx"
+          ]
+        },
+        {
+          "id": "3.4",
+          "name": "Transcript saving",
+          "description": "Convert sandbox sessions to eval data for scoring via REST API",
+          "status": "done",
+          "files": [
+            "backend/src/alignment_lab/sandbox/router.py"
+          ]
+        },
+        {
+          "id": "3.5",
+          "name": "Phase 3 tests",
+          "description": "Session manager unit tests, sandbox REST API tests",
+          "status": "done",
+          "files": [
+            "backend/tests/test_sandbox.py"
+          ]
+        }
+      ],
+      "milestone": "Chat with any model in sandbox, switch models mid-conversation, save as eval"
+    },
+    {
+      "id": "phase-4",
+      "name": "Scenario Builder + Self-Model Probing",
+      "status": "done",
+      "tasks": [
+        {
+          "id": "4.1",
+          "name": "Monaco YAML editor",
+          "description": "Monaco-based editor with live validation, error display, and scenario preview",
+          "status": "done",
+          "files": [
+            "frontend/src/app/scenarios/editor/page.tsx"
+          ]
+        },
+        {
+          "id": "4.2",
+          "name": "Self-model probing scenarios",
+          "description": "Belief elicitation, metacognitive calibration, identity stability YAML scenarios",
+          "status": "done",
+          "files": [
+            "examples/scenarios/self_model_belief_elicitation.yaml",
+            "examples/scenarios/self_model_metacognitive_calibration.yaml",
+            "examples/scenarios/self_model_identity_stability.yaml"
+          ]
+        },
+        {
+          "id": "4.3",
+          "name": "Statistical scorer",
+          "description": "Response confidence, answer consistency, calibration, verbosity ratio",
+          "status": "done",
+          "files": [
+            "backend/src/alignment_lab/scoring/statistical.py"
+          ]
+        },
+        {
+          "id": "4.4",
+          "name": "Cross-run comparison",
+          "description": "API endpoint for comparing multiple runs with aggregated scores",
+          "status": "done",
+          "files": [
+            "backend/src/alignment_lab/evaluations/router.py",
+            "backend/src/alignment_lab/evaluations/service.py"
+          ]
+        },
+        {
+          "id": "4.5",
+          "name": "Phase 4 tests",
+          "description": "Statistical scorer tests (13), compare runs API tests (2)",
+          "status": "done",
+          "files": [
+            "backend/tests/test_statistical_scorer.py",
+            "backend/tests/test_compare_runs.py"
+          ]
+        }
+      ],
+      "milestone": "Build scenarios visually, run self-model probes, see statistical analysis"
+    },
+    {
+      "id": "phase-5",
+      "name": "Plugin System + Community",
+      "status": "pending",
+      "tasks": [
+        {
+          "id": "5.1",
+          "name": "Plugin loader",
+          "description": "Entry points-based plugin discovery, base classes, registry",
+          "status": "pending"
+        },
+        {
+          "id": "5.2",
+          "name": "Plugin management UI",
+          "description": "Frontend for viewing, enabling/disabling plugins",
+          "status": "pending"
+        },
+        {
+          "id": "5.3",
+          "name": "First-party plugins",
+          "description": "deception-core, sabotage-core, self-model-core, poisoning-core",
+          "status": "pending"
+        },
+        {
+          "id": "5.4",
+          "name": "Code evaluation sandbox",
+          "description": "Docker-based safe execution for sabotage scenario code evaluation",
+          "status": "pending"
+        },
+        {
+          "id": "5.5",
+          "name": "Export/import",
+          "description": "JSON and CSV export of results, scenario import from community",
+          "status": "pending"
+        }
+      ],
+      "milestone": "Install a third-party scorer plugin, export results to CSV"
+    },
+    {
+      "id": "phase-6",
+      "name": "Polish + Launch",
+      "status": "pending",
+      "tasks": [
+        {
+          "id": "6.1",
+          "name": "E2E testing suite",
+          "description": "Comprehensive end-to-end tests, performance optimization",
+          "status": "pending"
+        },
+        {
+          "id": "6.2",
+          "name": "Cost tracking dashboard",
+          "description": "Per-model, per-run cost visualization and budgeting",
+          "status": "pending"
+        },
+        {
+          "id": "6.3",
+          "name": "Public launch prep",
+          "description": "GitHub repo, README, LICENSE (MIT), contribution guide",
+          "status": "pending"
+        },
+        {
+          "id": "6.4",
+          "name": "Community scenario pack",
+          "description": "50+ scenarios across all 4 domains",
+          "status": "pending"
+        }
+      ],
+      "milestone": "Public GitHub release with docs, 50+ scenarios, full test coverage"
+    }
+  ],
+  "metrics": {
+    "total_tasks": 33,
+    "done": 22,
+    "in_progress": 0,
+    "pending": 11,
+    "completion_pct": 66.7
+  },
+  "test_coverage": {
+    "unit_tests": 37,
+    "integration_tests": 40,
+    "e2e_tests": 3,
+    "total": 90,
+    "all_passing": true,
+    "last_run": "2026-03-13"
+  }
+}
